@@ -53,6 +53,13 @@ function transposeTensor(graph::MPSGraph, tensor::MPSGraphTensor, dimension, wit
     MPSGraphTensor(obj)
 end
 
+function reverseTensor(graph::MPSGraph, tensor::MPSGraphTensor, axes::NSArray, name = "reverse")
+    obj = @objc [graph::id{MPSGraph} reverseTensor:tensor::id{MPSGraphTensor}
+                                     axes:axes::id{NSArray}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
 function shapeOfTensor(graph::MPSGraph, tensor::MPSGraphTensor, name = "shapeOfTensor")
     obj = @objc [graph::id{MPSGraph} shapeOfTensor:tensor::id{MPSGraphTensor}
                                 name:name::id{NSString}]::id{MPSGraphTensor}
@@ -74,3 +81,76 @@ Dumps the `graph`.
     This function is undocumented from Apple so it may stop working at any time.
 """
 dump_graph(graph::MPSGraph) = @objc [graph::id{MPSGraph} dump]::Nothing ## COV_EXCL_LINE
+
+# ── 2D Convolution ────────────────────────────────────────────────────────────
+
+function convolution2D(graph::MPSGraph, source::MPSGraphTensor, weights::MPSGraphTensor,
+                       desc::MPSGraphConvolution2DOpDescriptor, name = "conv2d")
+    obj = @objc [graph::id{MPSGraph} convolution2DWithSourceTensor:source::id{MPSGraphTensor}
+                                     weightsTensor:weights::id{MPSGraphTensor}
+                                     descriptor:desc::id{MPSGraphConvolution2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+# macOS 26 beta: outputShapeTensor: variant crashes ("unrecognized selector").
+# Use the static outputShape: overload with a pre-computed MPSShape.
+function convolution2DDataGradient(graph::MPSGraph, incomingGradient::MPSGraphTensor,
+                                   weights::MPSGraphTensor, outputShape::MPSShape,
+                                   desc::MPSGraphConvolution2DOpDescriptor, name = "conv2d_dgrad")
+    obj = @objc [graph::id{MPSGraph} convolution2DDataGradientWithIncomingGradientTensor:incomingGradient::id{MPSGraphTensor}
+                                     weightsTensor:weights::id{MPSGraphTensor}
+                                     outputShape:outputShape::id{MPSShape}
+                                     forwardConvolutionDescriptor:desc::id{MPSGraphConvolution2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+function convolution2DWeightsGradient(graph::MPSGraph, incomingGradient::MPSGraphTensor,
+                                      source::MPSGraphTensor, outputShape::MPSShape,
+                                      desc::MPSGraphConvolution2DOpDescriptor, name = "conv2d_wgrad")
+    obj = @objc [graph::id{MPSGraph} convolution2DWeightsGradientWithIncomingGradientTensor:incomingGradient::id{MPSGraphTensor}
+                                     sourceTensor:source::id{MPSGraphTensor}
+                                     outputShape:outputShape::id{MPSShape}
+                                     forwardConvolutionDescriptor:desc::id{MPSGraphConvolution2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+# ── 2D Pooling ────────────────────────────────────────────────────────────────
+
+function avgPooling2D(graph::MPSGraph, source::MPSGraphTensor,
+                     desc::MPSGraphPooling2DOpDescriptor, name = "avgpool2d")
+    obj = @objc [graph::id{MPSGraph} avgPooling2DWithSourceTensor:source::id{MPSGraphTensor}
+                                     descriptor:desc::id{MPSGraphPooling2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+function avgPooling2DGradient(graph::MPSGraph, gradient::MPSGraphTensor,
+                              source::MPSGraphTensor,
+                              desc::MPSGraphPooling2DOpDescriptor, name = "avgpool2d_grad")
+    obj = @objc [graph::id{MPSGraph} avgPooling2DGradientWithGradientTensor:gradient::id{MPSGraphTensor}
+                                     sourceTensor:source::id{MPSGraphTensor}
+                                     descriptor:desc::id{MPSGraphPooling2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+function maxPooling2D(graph::MPSGraph, source::MPSGraphTensor,
+                     desc::MPSGraphPooling2DOpDescriptor, name = "maxpool2d")
+    obj = @objc [graph::id{MPSGraph} maxPooling2DWithSourceTensor:source::id{MPSGraphTensor}
+                                     descriptor:desc::id{MPSGraphPooling2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end
+
+function maxPooling2DGradient(graph::MPSGraph, gradient::MPSGraphTensor,
+                              source::MPSGraphTensor,
+                              desc::MPSGraphPooling2DOpDescriptor, name = "maxpool2d_grad")
+    obj = @objc [graph::id{MPSGraph} maxPooling2DGradientWithGradientTensor:gradient::id{MPSGraphTensor}
+                                     sourceTensor:source::id{MPSGraphTensor}
+                                     descriptor:desc::id{MPSGraphPooling2DOpDescriptor}
+                                     name:name::id{NSString}]::id{MPSGraphTensor}
+    MPSGraphTensor(obj)
+end

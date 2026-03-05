@@ -40,3 +40,15 @@ end
 function MPSGraphCompilationDescriptor()
     MPSGraphCompilationDescriptor(@objc [MPSGraphCompilationDescriptor new]::id{MPSGraphCompilationDescriptor})
 end
+
+# @objcwrapper immutable=true MPSGraphConvolution2DOpDescriptor <: MPSGraphObject
+
+function MPSGraphConvolution2DOpDescriptor()
+    MPSGraphConvolution2DOpDescriptor(@objc [MPSGraphConvolution2DOpDescriptor new]::id{MPSGraphConvolution2DOpDescriptor})
+end
+
+# @objcwrapper immutable=true MPSGraphPooling2DOpDescriptor <: MPSGraphObject
+
+function MPSGraphPooling2DOpDescriptor()
+    MPSGraphPooling2DOpDescriptor(@objc [MPSGraphPooling2DOpDescriptor new]::id{MPSGraphPooling2DOpDescriptor})
+end
